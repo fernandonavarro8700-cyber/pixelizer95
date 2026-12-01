@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIXELIZER 95 — Retro Pixel Art &amp; 80s Canon Film Lab</title>
+  <meta name="description" content="Free online retro pixel art, dithering, and 1980s Canon AE-1 analog film photo converter. 100% private and offline in your browser." />
+  <style>
+    :root {
+      --bg: #090611;
+      --panel: #160f29;
+      --panel-dark: #0e091c;
+      --border: #5b2a86;
+      --accent: #b88cff;
+      --yellow: #ffd400;
+      --green: #00ff88;
+      --text: #f3ecff;
+      --muted: #9e8cc4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(184, 140, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(184, 140, 255, 0.04) 1px, transparent 1px);
+      background-size: 16px 16px;
+      color: var(--text);
+      font-family: "Courier New", Courier, monospace;
+      line-height: 1.4;
+      padding: 20px 14px 40px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      background: var(--panel);
+      border: 3px solid var(--accent);
+      box-shadow: 6px 6px 0px #000;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .title-group h1 {
+      font-size: 1.6rem;
+      letter-spacing: 2px;
+      color: var(--yellow);
+      text-shadow: 3px 3px 0px #000;
+      text-transform: uppercase;
+    }
+
+    .title-group p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .privacy-badge {
+      background: var(--panel-dark);
+      border: 2px solid var(--green);
+      color: var(--green);
+      font-size: 0.75rem;
+      font-weight: bold;
+      padding: 6px 10px;
+      text-transform: uppercase;
+      box-shadow: 3px 3px 0px #000;
+    }
+
+    /* Main Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 3px solid var(--border);
+      box-shadow: 6px 6px 0px #000;
+      padding: 16px;
+    }
+
+    .panel-title {
+      font-size: 0.9rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--yellow);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    /* Mode Tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .mode-tab {
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      padding: 10px 6px;
+      background: var(--panel-dark);
+      color: var(--muted);
+      border: 2px solid var(--border);
+      cursor: pointer;
+      box-shadow: 3px 3px 0px #000;
+    }
+
+    .mode-tab.active {
+      background: var(--yellow);
+      color: #090611;
+      border-color: #000;
+    }
+
+    /* Upload Dropzone */
+    .dropzone {
+      display: block;
+      border: 3px dashed var(--accent);
+      background: var(--panel-dark);
+      padding: 14px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      margin-bottom: 16px;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      background: #221640;
+      border-color: var(--yellow);
+    }
+
+    .dropzone strong {
+      display: block;
+      color: var(--yellow);
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+    }
+
+    .dropzone span {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    input[type="file"] {
+      position: fixed;
+      top: -9999px;
+      left: -9999px;
+      opacity: 0;
+    }
+
+    /* Controls */
+    .control-group {
+      margin-bottom: 14px;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: var(--text);
+      text-transform: uppercase;
+    }
+
+    .control-value {
+      color: var(--yellow);
+    }
+
+    select {
+      width: 100%;
+      background: var(--panel-dark);
+      color: var(--text);
+      border: 2px solid var(--accent);
+      padding: 8px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--yellow);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--yellow);
+      cursor: pointer;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 6px 8px;
+      background: var(--panel-dark);
+      border: 2px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--yellow);
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Palette Swatches Preview */
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
+    .swatch {
+      width: 16px;
+      height: 16px;
+      border: 1px solid #000;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      flex: 1;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      padding: 10px 12px;
+      border: 3px solid #000;
+      cursor: pointer;
+      box-shadow: 4px 4px 0px #000;
+      transition: transform 0.05s, box-shadow 0.05s;
+      text-align: center;
+    }
+
+    .btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px #000;
+    }
+
+    .btn-primary {
+      background: var(--yellow);
+      color: #090611;
+    }
+
+    .btn-primary:disabled {
+      background: #4b435e;
+      color: #8f85a6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    /* Preview Area */
+    .preview-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .toggle-btn {
+      background: var(--panel-dark);
+      color: var(--accent);
+      border: 2px solid var(--accent);
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .toggle-btn.active {
+      background: var(--accent);
+      color: #090611;
+    }
+
+    .canvas-stage {
+      background:
+        repeating-conic-gradient(#1a122e 0% 25%, #120c21 0% 50%) 50% / 20px 20px;
+      border: 3px solid #000;
+      min-height: 420px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow: auto;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .canvas-stage.dragover {
+      border: 3px dashed var(--yellow);
+      box-shadow: inset 0 0 0 4px rgba(255, 212, 0, 0.2);
+    }
+
+    canvas {
+      max-width: 100%;
+      max-height: 560px;
+      box-shadow: 0 0 0 2px #000;
+      display: none;
+    }
+
+    canvas.pixelated {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 30px 10px;
+    }
+
+    .empty-state p {
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      margin-top: 26px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 2px solid var(--border);
+      padding-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>PIXELIZER 95</h1>
+        <p>Retro Pixel Art &amp; 1980s Canon AE-1 Film Lab — 100% Client-Side</p>
+      </div>
+      <div class="privacy-badge">● 100% Private — Runs Offline</div>
+    </header>
+
+    <div class="workspace">
+      <!-- Controls Panel -->
+      <aside class="panel">
+        <div class="panel-title">1. Select Mode</div>
+        <div class="mode-tabs">
+          <button class="mode-tab active" id="tabPixel">Pixel Art</button>
+          <button class="mode-tab" id="tabPhoto">80s Photo</button>
+        </div>
+
+        <label class="dropzone" id="dropzone" for="fileInput">
+          <strong>[ CLICK OR DROP IMAGE ]</strong>
+          <span>PNG, JPG, WEBP — Never uploaded</span>
+        </label>
+        <input type="file" id="fileInput" accept="image/*" />
+
+        <!-- PIXEL ART CONTROLS -->
+        <div id="pixelControls">
+          <div class="panel-title">2. Pixel Settings</div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="resolution">Pixel Width</label>
+              <span class="control-value" id="resVal">128 px</span>
+            </div>
+            <input type="range" id="resolution" min="24" max="256" step="4" value="128" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="palette">Color Palette</label>
+            </div>
+            <select id="palette">
+              <option value="pico8">PICO-8 (16 Colors)</option>
+              <option value="gameboy">Game Boy (4 Colors)</option>
+              <option value="nes">NES Classic (16 Colors)</option>
+              <option value="cyber">Neon Violet (8 Colors)</option>
+              <option value="cga">CGA Magenta/Cyan (4 Colors)</option>
+              <option value="bw">1-Bit Monochrome (2 Colors)</option>
+              <option value="none">Original Colors (No Limit)</option>
+            </select>
+            <div class="swatches" id="swatches"></div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="dithering">Dithering Mode</label>
+            </div>
+            <select id="dithering">
+              <option value="floyd">Floyd-Steinberg (Classic)</option>
+              <option value="bayer">Ordered Bayer 4x4 (Retro)</option>
+              <option value="none">None (Flat Colors)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="exportScale">Export PNG Size</label>
+            </div>
+            <select id="exportScale">
+              <option value="4">4x Crisp Upscaled (Recommended)</option>
+              <option value="8">8x Large Crisp PNG</option>
+              <option value="1">1x Native Pixel Size</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 80s RETRO PHOTO CONTROLS -->
+        <div id="photoControls" class="hidden">
+          <div class="panel-title">2. Canon AE-1 (1980s)</div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="filmStock">35mm Film Stock</label>
+            </div>
+            <select id="filmStock">
+              <option value="kodakGold">Kodak Gold 200 (Warm 80s)</option>
+              <option value="fujiSuperia">Fuji Superia 400 (Cool/Green)</option>
+              <option value="kodachrome">Kodachrome 64 (Rich Slide)</option>
+              <option value="ilfordBW">Ilford HP5 (B&amp;W Analog)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="grain">Film Grain</label>
+              <span class="control-value" id="grainVal">28</span>
+            </div>
+            <input type="range" id="grain" min="0" max="80" step="2" value="28" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="vignette">FD 50mm Vignette</label>
+              <span class="control-value" id="vignetteVal">45%</span>
+            </div>
+            <input type="range" id="vignette" min="0" max="100" step="5" value="45" />
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="dateStamp" checked />
+            <span>'80s Quartz Date Stamp</span>
+          </label>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="lightLeak" />
+            <span>Warm Film Light Leak</span>
+          </label>
+        </div>
+
+        <!-- SHARED ADJUSTMENTS -->
+        <div class="panel-title">3. Tone Adjustments</div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="contrast">Contrast</label>
+            <span class="control-value" id="contrastVal">0</span>
+          </div>
+          <input type="range" id="contrast" min="-50" max="50" step="2" value="0" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="brightness">Brightness</label>
+            <span class="control-value" id="brightnessVal">0</span>
+          </div>
+          <input type="range" id="brightness" min="-50" max="50" step="2" value="0" />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="downloadBtn" disabled>Download PNG</button>
+          <button class="btn btn-secondary" id="resetBtn">Reset</button>
+        </div>
+      </aside>
+
+      <!-- Preview Panel -->
+      <main class="panel">
+        <div class="preview-toolbar">
+          <span id="dimensionsInfo">No image loaded</span>
+          <div>
+            <button class="toggle-btn" id="compareBtn" disabled>Hold to View Original</button>
+          </div>
+        </div>
+
+        <div class="canvas-stage" id="canvasStage">
+          <div class="empty-state" id="emptyState">
+            <p>Drag &amp; drop an image here to start.</p>
+            <label for="fileInput" class="btn btn-primary" style="display: inline-block;">Load Image</label>
+          </div>
+          <canvas id="previewCanvas" class="pixelated"></canvas>
+        </div>
+      </main>
+    </div>
+
+    <footer>
+      Built with pure HTML5 Canvas — Zero servers, zero tracking. Hosted on Neocities.
+    </footer>
+  </div>
+
+  <script>
+    const PALETTES = {
+      gameboy: [
+        [15, 56, 15], [48, 98, 48], [139, 172, 15], [155, 188, 15]
+      ],
+      pico8: [
+        [0, 0, 0], [29, 43, 83], [126, 37, 83], [0, 135, 81],
+        [171, 82, 54], [95, 87, 79], [194, 195, 199], [255, 241, 232],
+        [255, 0, 77], [255, 163, 0], [255, 236, 39], [0, 228, 54],
+        [41, 173, 255], [131, 118, 156], [255, 119, 168], [255, 204, 170]
+      ],
+      nes: [
+        [124, 124, 124], [0, 0, 252], [0, 0, 188], [68, 40, 188],
+        [148, 0, 132], [168, 0, 32], [168, 16, 0], [136, 20, 0],
+        [80, 48, 0], [0, 120, 0], [0, 104, 0], [0, 88, 0],
+        [0, 64, 88], [0, 0, 0], [252, 252, 252], [248, 216, 120]
+      ],
+      cyber: [
+        [9, 6, 17], [38, 16, 66], [91, 42, 134], [184, 140, 255],
+        [255, 51, 102], [255, 212, 0], [0, 255, 136], [243, 236, 255]
+      ],
+      cga: [
+        [0, 0, 0], [85, 255, 255], [255, 85, 255], [255, 255, 255]
+      ],
+      bw: [
+        [0, 0, 0], [255, 255, 255]
+      ],
+      none: null
+    };
+
+    const BAYER_4X4 = [
+      [0, 8, 2, 10],
+      [12, 4, 14, 6],
+      [3, 11, 1, 9],
+      [15, 7, 13, 5]
+    ];
+
+    // DOM Elements
+    const tabPixel = document.getElementById("tabPixel");
+    const tabPhoto = document.getElementById("tabPhoto");
+    const pixelControls = document.getElementById("pixelControls");
+    const photoControls = document.getElementById("photoControls");
+
+    const fileInput = document.getElementById("fileInput");
+    const dropzone = document.getElementById("dropzone");
+    const canvasStage = document.getElementById("canvasStage");
+
+    const resolutionInput = document.getElementById("resolution");
+    const resVal = document.getElementById("resVal");
+    const paletteSelect = document.getElementById("palette");
+    const ditheringSelect = document.getElementById("dithering");
+    const exportScaleSelect = document.getElementById("exportScale");
+    const swatchesEl = document.getElementById("swatches");
+
+    const filmStockSelect = document.getElementById("filmStock");
+    const grainInput = document.getElementById("grain");
+    const grainVal = document.getElementById("grainVal");
+    const vignetteInput = document.getElementById("vignette");
+    const vignetteVal = document.getElementById("vignetteVal");
+    const dateStampCheck = document.getElementById("dateStamp");
+    const lightLeakCheck = document.getElementById("lightLeak");
+
+    const contrastInput = document.getElementById("contrast");
+    const contrastVal = document.getElementById("contrastVal");
+    const brightnessInput = document.getElementById("brightness");
+    const brightnessVal = document.getElementById("brightnessVal");
+
+    const previewCanvas = document.getElementById("previewCanvas");
+    const ctx = previewCanvas.getContext("2d", { willReadFrequently: true });
+    const emptyState = document.getElementById("emptyState");
+    const dimensionsInfo = document.getElementById("dimensionsInfo");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const compareBtn = document.getElementById("compareBtn");
+
+    let currentMode = "pixel"; // "pixel" | "photo"
+    let sourceImage = null;
+    let workCanvas = document.createElement("canvas");
+    let workCtx = workCanvas.getContext("2d", { willReadFrequently: true });
+
+    function clamp(v) {
+      return v < 0 ? 0 : v > 255 ? 255 : v;
+    }
+
+    function renderSwatches() {
+      swatchesEl.innerHTML = "";
+      const pal = PALETTES[paletteSelect.value];
+      if (!pal) return;
+      pal.forEach(([r, g, b]) => {
+        const div = document.createElement("div");
+        div.className = "swatch";
+        div.style.backgroundColor = `rgb(${r},${g},${b})`;
+        swatchesEl.appendChild(div);
+      });
+    }
+
+    function nearestColor(r, g, b, palette) {
+      let best = palette[0];
+      let minDist = Infinity;
+      for (let i = 0; i < palette.length; i++) {
+        const pr = palette[i][0], pg = palette[i][1], pb = palette[i][2];
+        const dr = r - pr, dg = g - pg, db = b - pb;
+        const dist = dr * dr * 0.299 + dg * dg * 0.587 + db * db * 0.114;
+        if (dist < minDist) {
+          minDist = dist;
+          best = palette[i];
+        }
+      }
+      return best;
+    }
+
+    function processPixelArt() {
+      const targetW = parseInt(resolutionInput.value, 10);
+      const ratio = sourceImage.height / sourceImage.width;
+      const targetH = Math.max(1, Math.round(targetW * ratio));
+
+      workCanvas.width = targetW;
+      workCanvas.height = targetH;
+      workCtx.imageSmoothingEnabled = true;
+      workCtx.clearRect(0, 0, targetW, targetH);
+      workCtx.drawImage(sourceImage, 0, 0, targetW, targetH);
+
+      const imgData = workCtx.getImageData(0, 0, targetW, targetH);
+      const data = imgData.data;
+
+      const brightness = parseInt(brightnessInput.value, 10) * 2.55;
+      const contrast = parseInt(contrastInput.value, 10);
+      const factor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] === 0) continue;
+        data[i] = clamp(factor * (data[i] + brightness - 128) + 128);
+        data[i + 1] = clamp(factor * (data[i + 1] + brightness - 128) + 128);
+        data[i + 2] = clamp(factor * (data[i + 2] + brightness - 128) + 128);
+      }
+
+      const palette = PALETTES[paletteSelect.value];
+      const mode = ditheringSelect.value;
+
+      if (palette) {
+        if (mode === "floyd") {
+          for (let y = 0; y < targetH; y++) {
+            for (let x = 0; x < targetW; x++) {
+              const idx = (y * targetW + x) * 4;
+              if (data[idx + 3] < 128) continue;
+
+              const oldR = data[idx], oldG = data[idx + 1], oldB = data[idx + 2];
+              const [newR, newG, newB] = nearestColor(oldR, oldG, oldB, palette);
+
+              data[idx] = newR;
+              data[idx + 1] = newG;
+              data[idx + 2] = newB;
+
+              const errR = oldR - newR;
+              const errG = oldG - newG;
+              const errB = oldB - newB;
+
+              const spread = (dx, dy, weight) => {
+                const nx = x + dx, ny = y + dy;
+                if (nx >= 0 && nx < targetW && ny >= 0 && ny < targetH) {
+                  const nIdx = (ny * targetW + nx) * 4;
+                  data[nIdx] = clamp(data[nIdx] + errR * weight);
+                  data[nIdx + 1] = clamp(data[nIdx + 1] + errG * weight);
+                  data[nIdx + 2] = clamp(data[nIdx + 2] + errB * weight);
+                }
+              };
+
+              spread(1, 0, 7 / 16);
+              spread(-1, 1, 3 / 16);
+              spread(0, 1, 5 / 16);
+              spread(1, 1, 1 / 16);
+            }
+          }
+        } else if (mode === "bayer") {
+          const strength = 48;
+          for (let y = 0; y < targetH; y++) {
+            for (let x = 0; x < targetW; x++) {
+              const idx = (y * targetW + x) * 4;
+              if (data[idx + 3] < 128) continue;
+
+              const threshold = (BAYER_4X4[y % 4][x % 4] / 16 - 0.5) * strength;
+              const r = clamp(data[idx] + threshold);
+              const g = clamp(data[idx + 1] + threshold);
+              const b = clamp(data[idx + 2] + threshold);
+
+              const [newR, newG, newB] = nearestColor(r, g, b, palette);
+              data[idx] = newR;
+              data[idx + 1] = newG;
+              data[idx + 2] = newB;
+            }
+          }
+        } else {
+          for (let i = 0; i < data.length; i += 4) {
+            if (data[i + 3] < 128) continue;
+            const [newR, newG, newB] = nearestColor(data[i], data[i + 1], data[i + 2], palette);
+            data[i] = newR;
+            data[i + 1] = newG;
+            data[i + 2] = newB;
+          }
+        }
+      }
+
+      workCtx.putImageData(imgData, 0, 0);
+
+      const previewScale = Math.max(2, Math.floor(560 / targetW));
+      previewCanvas.width = targetW * previewScale;
+      previewCanvas.height = targetH * previewScale;
+      previewCanvas.classList.add("pixelated");
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+      ctx.drawImage(workCanvas, 0, 0, previewCanvas.width, previewCanvas.height);
+
+      dimensionsInfo.textContent = `Pixel Art: ${targetW} x ${targetH} px (Original: ${sourceImage.width} x ${sourceImage.height})`;
+    }
+
+    function processRetroPhoto() {
+      const maxDim = 1000;
+      let targetW = sourceImage.width;
+      let targetH = sourceImage.height;
+      if (targetW > maxDim || targetH > maxDim) {
+        const scale = Math.min(maxDim / targetW, maxDim / targetH);
+        targetW = Math.round(targetW * scale);
+        targetH = Math.round(targetH * scale);
+      }
+
+      workCanvas.width = targetW;
+      workCanvas.height = targetH;
+      workCtx.imageSmoothingEnabled = true;
+      workCtx.clearRect(0, 0, targetW, targetH);
+      workCtx.drawImage(sourceImage, 0, 0, targetW, targetH);
+
+      const imgData = workCtx.getImageData(0, 0, targetW, targetH);
+      const data = imgData.data;
+
+      const stock = filmStockSelect.value;
+      const grainAmount = parseInt(grainInput.value, 10);
+      const brightness = parseInt(brightnessInput.value, 10) * 2.55;
+      const contrast = parseInt(contrastInput.value, 10);
+      const factor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+
+      for (let i = 0; i < data.length; i += 4) {
+        let r = clamp(factor * (data[i] + brightness - 128) + 128);
+        let g = clamp(factor * (data[i + 1] + brightness - 128) + 128);
+        let b = clamp(factor * (data[i + 2] + brightness - 128) + 128);
+
+        if (stock === "kodakGold") {
+          r = r * 1.07 + 12;
+          g = g * 1.02 + 8;
+          b = b * 0.87 + 16;
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          r = lum + (r - lum) * 0.92;
+          g = lum + (g - lum) * 0.92;
+          b = lum + (b - lum) * 0.88;
+        } else if (stock === "fujiSuperia") {
+          r = r * 0.96 + 10;
+          g = g * 1.05 + 12;
+          b = b * 1.02 + 16;
+        } else if (stock === "kodachrome") {
+          r = (r - 128) * 1.15 + 134;
+          g = (g - 128) * 1.10 + 128;
+          b = (b - 128) * 1.08 + 118;
+        } else if (stock === "ilfordBW") {
+          const lum = 0.34 * r + 0.56 * g + 0.10 * b;
+          const bw = (lum - 128) * 1.18 + 132;
+          r = bw + 4;
+          g = bw + 2;
+          b = bw - 2;
+        }
+
+        if (grainAmount > 0) {
+          const noise = (Math.random() - 0.5) * grainAmount * 1.6;
+          r += noise;
+          g += noise;
+          b += noise;
+        }
+
+        data[i] = clamp(r);
+        data[i + 1] = clamp(g);
+        data[i + 2] = clamp(b);
+      }
+
+      workCtx.putImageData(imgData, 0, 0);
+
+      if (lightLeakCheck.checked) {
+        workCtx.save();
+        workCtx.globalCompositeOperation = "screen";
+        const leakGrad = workCtx.createLinearGradient(0, 0, targetW * 0.45, targetH * 0.3);
+        leakGrad.addColorStop(0, "rgba(255, 70, 10, 0.55)");
+        leakGrad.addColorStop(0.4, "rgba(255, 165, 30, 0.25)");
+        leakGrad.addColorStop(1, "rgba(255, 165, 30, 0)");
+        workCtx.fillStyle = leakGrad;
+        workCtx.fillRect(0, 0, targetW, targetH);
+        workCtx.restore();
+      }
+
+      const vigStrength = parseInt(vignetteInput.value, 10) / 100;
+      if (vigStrength > 0) {
+        const cx = targetW / 2;
+        const cy = targetH / 2;
+        const maxR = Math.sqrt(cx * cx + cy * cy);
+        const vig = workCtx.createRadialGradient(cx, cy, maxR * 0.35, cx, cy, maxR);
+        vig.addColorStop(0, "rgba(0,0,0,0)");
+        vig.addColorStop(1, `rgba(10,5,0,${(vigStrength * 0.78).toFixed(2)})`);
+        workCtx.fillStyle = vig;
+        workCtx.fillRect(0, 0, targetW, targetH);
+      }
+
+      if (dateStampCheck.checked) {
+        const now = new Date();
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+        const stampText = `'86 ${mm} ${dd}`;
+        const fontSize = Math.max(16, Math.round(targetW * 0.036));
+
+        workCtx.save();
+        workCtx.font = `bold ${fontSize}px "Courier New", monospace`;
+        workCtx.textAlign = "right";
+        workCtx.textBaseline = "bottom";
+        workCtx.shadowColor = "rgba(255, 60, 0, 0.95)";
+        workCtx.shadowBlur = Math.max(6, Math.round(fontSize * 0.35));
+        workCtx.fillStyle = "rgba(255, 130, 35, 0.92)";
+        workCtx.fillText(stampText, targetW - fontSize * 0.8, targetH - fontSize * 0.7);
+        workCtx.restore();
+      }
+
+      previewCanvas.width = targetW;
+      previewCanvas.height = targetH;
+      previewCanvas.classList.remove("pixelated");
+      ctx.imageSmoothingEnabled = true;
+      ctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+      ctx.drawImage(workCanvas, 0, 0);
+
+      dimensionsInfo.textContent = `Canon AE-1 (${filmStockSelect.options[filmStockSelect.selectedIndex].text.split(" (")[0]}): ${targetW} x ${targetH} px`;
+    }
+
+    function processImage() {
+      if (!sourceImage) return;
+      emptyState.style.display = "none";
+      previewCanvas.style.display = "block";
+      downloadBtn.disabled = false;
+      compareBtn.disabled = false;
+
+      if (currentMode === "pixel") {
+        processPixelArt();
+      } else {
+        processRetroPhoto();
+      }
+    }
+
+    function showOriginal() {
+      if (!sourceImage) return;
+      ctx.imageSmoothingEnabled = true;
+      ctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+      ctx.drawImage(sourceImage, 0, 0, previewCanvas.width, previewCanvas.height);
+      compareBtn.classList.add("active");
+    }
+
+    function showProcessed() {
+      if (!sourceImage) return;
+      ctx.imageSmoothingEnabled = currentMode !== "pixel";
+      ctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+      ctx.drawImage(workCanvas, 0, 0, previewCanvas.width, previewCanvas.height);
+      compareBtn.classList.remove("active");
+    }
+
+    function loadFile(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          sourceImage = img;
+          processImage();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      if (mode === "pixel") {
+        tabPixel.classList.add("active");
+        tabPhoto.classList.remove("active");
+        pixelControls.classList.remove("hidden");
+        photoControls.classList.add("hidden");
+      } else {
+        tabPhoto.classList.add("active");
+        tabPixel.classList.remove("active");
+        photoControls.classList.remove("hidden");
+        pixelControls.classList.add("hidden");
+      }
+      processImage();
+    }
+
+    function setupDropTarget(el) {
+      el.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        el.classList.add("dragover");
+      });
+      el.addEventListener("dragleave", (e) => {
+        if (!el.contains(e.relatedTarget)) {
+          el.classList.remove("dragover");
+        }
+      });
+      el.addEventListener("drop", (e) => {
+        e.preventDefault();
+        el.classList.remove("dragover");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          loadFile(e.dataTransfer.files[0]);
+        }
+      });
+    }
+
+    setupDropTarget(dropzone);
+    setupDropTarget(canvasStage);
+    window.addEventListener("dragover", (e) => e.preventDefault());
+    window.addEventListener("drop", (e) => e.preventDefault());
+
+    // Event Listeners
+    tabPixel.addEventListener("click", () => switchMode("pixel"));
+    tabPhoto.addEventListener("click", () => switchMode("photo"));
+
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        loadFile(e.target.files[0]);
+        e.target.value = "";
+      }
+    });
+
+    resolutionInput.addEventListener("input", () => {
+      resVal.textContent = `${resolutionInput.value} px`;
+      processImage();
+    });
+
+    paletteSelect.addEventListener("change", () => {
+      renderSwatches();
+      processImage();
+    });
+
+    ditheringSelect.addEventListener("change", processImage);
+
+    filmStockSelect.addEventListener("change", processImage);
+    grainInput.addEventListener("input", () => {
+      grainVal.textContent = grainInput.value;
+      processImage();
+    });
+    vignetteInput.addEventListener("input", () => {
+      vignetteVal.textContent = `${vignetteInput.value}%`;
+      processImage();
+    });
+    dateStampCheck.addEventListener("change", processImage);
+    lightLeakCheck.addEventListener("change", processImage);
+
+    contrastInput.addEventListener("input", () => {
+      contrastVal.textContent = contrastInput.value;
+      processImage();
+    });
+    brightnessInput.addEventListener("input", () => {
+      brightnessVal.textContent = brightnessInput.value;
+      processImage();
+    });
+
+    compareBtn.addEventListener("mousedown", showOriginal);
+    compareBtn.addEventListener("mouseup", showProcessed);
+    compareBtn.addEventListener("mouseleave", showProcessed);
+    compareBtn.addEventListener("touchstart", (e) => { e.preventDefault(); showOriginal(); });
+    compareBtn.addEventListener("touchend", showProcessed);
+
+    downloadBtn.addEventListener("click", () => {
+      if (!sourceImage) return;
+      const link = document.createElement("a");
+
+      if (currentMode === "pixel") {
+        const scale = parseInt(exportScaleSelect.value, 10);
+        const out = document.createElement("canvas");
+        out.width = workCanvas.width * scale;
+        out.height = workCanvas.height * scale;
+        const outCtx = out.getContext("2d");
+        outCtx.imageSmoothingEnabled = false;
+        outCtx.drawImage(workCanvas, 0, 0, out.width, out.height);
+        link.download = `pixelizer95-${paletteSelect.value}-${workCanvas.width}px.png`;
+        link.href = out.toDataURL("image/png");
+      } else {
+        link.download = `canon-ae1-${filmStockSelect.value}.png`;
+        link.href = workCanvas.toDataURL("image/png");
+      }
+
+      link.click();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      contrastInput.value = 0;
+      contrastVal.textContent = "0";
+      brightnessInput.value = 0;
+      brightnessVal.textContent = "0";
+
+      if (currentMode === "pixel") {
+        resolutionInput.value = 128;
+        resVal.textContent = "128 px";
+        paletteSelect.value = "pico8";
+        ditheringSelect.value = "floyd";
+        renderSwatches();
+      } else {
+        filmStockSelect.value = "kodakGold";
+        grainInput.value = 28;
+        grainVal.textContent = "28";
+        vignetteInput.value = 45;
+        vignetteVal.textContent = "45%";
+        dateStampCheck.checked = true;
+        lightLeakCheck.checked = false;
+      }
+      processImage();
+    });
+
+    renderSwatches();
+  </script>
+</body>
+</html>
